@@ -181,8 +181,12 @@ class OllamaChat:
             print(token, end="")
     """
 
-    def __init__(self, model: str = "ministral-3:latest", system_prompt: str = ""):
+    def __init__(self, model: str = "ministral-3:latest", system_prompt: str = "",
+                 options: dict | None = None, keep_alive: str | None = None):
         self.model = model
+        # Ollama generation options (e.g. num_predict) and how long the model stays loaded
+        self.options = options
+        self.keep_alive = keep_alive
         self.messages = []
         if system_prompt:
             self.messages.append({"role": "system", "content": system_prompt})
@@ -198,10 +202,16 @@ class OllamaChat:
         try:
             import ollama
             try:
+                extra = {}
+                if self.options:
+                    extra["options"] = self.options
+                if self.keep_alive:
+                    extra["keep_alive"] = self.keep_alive
                 stream = ollama.chat(
                     model=self.model,
                     messages=self.messages,
                     stream=True,
+                    **extra,
                 )
                 for chunk in stream:
                     token = chunk["message"]["content"]

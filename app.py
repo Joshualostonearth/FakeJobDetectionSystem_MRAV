@@ -793,7 +793,7 @@ if res:
     if start_call:
         st.session_state.voice_result = None
         st.session_state.voice_error = None
-        call_status = st.status("Generating verification questions — this can take a few minutes...", expanded=True)
+        call_status = st.status("Generating verification questions on the local LLM...", expanded=True)
 
         def on_call_progress(text, step):
             # Step 4 starts once the bridge has created the session with its questions
@@ -809,6 +809,8 @@ if res:
             st.session_state.voice_result = handle_phone_verification(res, on_progress=on_call_progress)
             if st.session_state.voice_result.get("voice_error"):
                 call_status.update(label="Verification call failed", state="error", expanded=False)
+            elif not st.session_state.voice_result.get("call_completed", True):
+                call_status.update(label="Verification call ended without answers", state="error", expanded=False)
             else:
                 call_status.update(label="Verification call finished", state="complete", expanded=False)
         except Exception as err:
@@ -827,7 +829,21 @@ if res:
         )
 
     vres = st.session_state.voice_result
-    if vres:
+    if vres and not vres.get("call_completed", True):
+        call = vres.get("voice_verification") or {}
+        reason = vres.get("voice_error") or call.get("skip_reason") or call.get("error") or "unknown"
+        st.markdown(
+            f"""
+            <div class="error-box">
+                <div class="error-box-title">No call evidence</div>
+                <div>The verification call did not produce any answers (reason: {html.escape(str(reason))}),
+                so there is no combined verdict. The result above (M4 text score) is unchanged.
+                Click <b>Verify by Phone</b> again, then answer the call at http://localhost:3000.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    elif vres:
         verdict = vres.get("final_verdict") or "UNCERTAIN"
         risk = VERDICT_TO_RISK_LEVEL.get(verdict)
         if risk is None:

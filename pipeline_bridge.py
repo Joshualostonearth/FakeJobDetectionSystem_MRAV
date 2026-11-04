@@ -282,6 +282,12 @@ def handle_phone_verification(
     }
     _run_voice_step(result, [], entities, voice_config, analysis_result.get("flags", []), offer_text, on_progress)
     signals = (result["voice_verification"] or {}).get("voice_signals") or None
+    result["call_completed"] = signals is not None
+    if signals is None:
+        # No answered call (session failed, timed out or nobody spoke): fusing would just
+        # restate M4's text score, so no combined verdict is produced
+        result.update({"final_verdict": None, "validated": False})
+        return result
 
     fused = fuse_text_and_voice(analysis_result.get("p_fake"), signals)
     fv, combined = fused["final_verification"], fused["dst_combined"]

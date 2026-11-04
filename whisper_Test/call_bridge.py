@@ -170,9 +170,14 @@ def start_session():
 
         # ── Phase 2: Generate questions ──
         print("[Bridge] Generating questions via Ollama...")
+        started = time.time()
         llm = OllamaChat(
             model=OLLAMA_MODEL,
             system_prompt=QUESTION_GEN_PROMPT,
+            # 10 questions of JSON fit in ~1500 tokens; the cap stops a rambling answer
+            # from running for minutes. keep_alive keeps the model loaded for the call.
+            options={"num_predict": 2048, "temperature": 0.3},
+            keep_alive="30m",
         )
         generator = QuestionGenerator(llm)
         questions = generator.generate(input_data)
@@ -214,7 +219,8 @@ def start_session():
             "response_path": response_path,
         }
 
-        print(f"[Bridge] ✓ Session created with {len(questions)} questions.")
+        print(f"[Bridge] ✓ Session created with {len(questions)} questions "
+              f"in {time.time() - started:.0f}s.")
 
         return jsonify({
             "success": True,
@@ -258,6 +264,9 @@ def speak_first():
     try:
         greeting = _session.get_greeting_text()
         print(f"[Bridge] Speaking Q1: \"{greeting[:60]}...\"")
+
+        # The call has started: answers are accepted from now on
+        _session.greeted = True
 
         # Mark Q1 as asked
         q1 = _session.get_current_question()
@@ -315,6 +324,21 @@ def process_audio():
 
     if _session is None:
         return jsonify({"success": False, "error": "No active session."}), 400
+
+    if not getattr(_session, "greeted", False):
+        # Audio before speak-first comes from a page still listening from an earlier
+        # call. Recording it would mark questions no_answer and finish the new session
+        # before anyone is asked anything, so it is dropped.
+        print("[Bridge] Ignoring audio: the session has not been greeted yet (no Start Session).")
+        return jsonify({
+            "success": True,
+            "transcript": "",
+            "agent_text": None,
+            "answer_status": "not_started",
+            "conversation_complete": False,
+            "question_index": 0,
+            "total_questions": _session.total_questions,
+        })
 
     if _session.is_complete:
         return jsonify({

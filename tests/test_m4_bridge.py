@@ -111,6 +111,27 @@ def test_phone_verification_with_mocked_call(monkeypatch):
     assert res["voice_verification"]["voice_signals"]["response_summary"] == "HR confirmed the role."
     assert res["validated"] is False
     assert res["final_verdict"] in pipeline_bridge.VERDICT_TO_RISK_LEVEL
+    assert res["call_completed"] is True
+
+
+def test_phone_verification_without_answers_gives_no_verdict(monkeypatch):
+    """A call that timed out or got no answers must not show a combined verdict."""
+    import pipeline_bridge
+    import voice_verification_bridge
+
+    def fake_voice_step(result, masses, entities, voice_config, suspicion_reasons=None, offer_text="", on_progress=None):
+        result["voice_verification"] = {"pipeline_completed": False, "voice_signals": None,
+                                        "skip_reason": "session_not_completed"}
+
+    monkeypatch.setattr(pipeline_bridge, "check_voice_services", lambda: None)
+    monkeypatch.setattr(pipeline_bridge, "check_ollama_service", lambda *a, **k: False)
+    monkeypatch.setattr(voice_verification_bridge, "_run_voice_step", fake_voice_step)
+    res = pipeline_bridge.handle_phone_verification(
+        {"offer_id": "UI_t", "p_fake": 0.3, "extracted_entities": extract_entities(SCAM_TEXT),
+         "flags": ["F1"], "offer_text": SCAM_TEXT})
+    assert res["call_completed"] is False
+    assert res["final_verdict"] is None
+    assert "dst_combined" not in res
 
 
 # ── M4 verdict mapping and the full text path ─────────────

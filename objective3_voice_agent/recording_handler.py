@@ -73,13 +73,14 @@ def wait_for_recording(
             status = response.json()
 
             if not status.get("session_active"):
-                # Session ended — either completed or never started
-                logger.info(
-                    f"[RecordingHandler] Session no longer active "
-                    f"(session_id={session_id})"
+                # The bridge keeps a finished session, so no session at all means it was
+                # restarted. The response file on disk may be from an earlier run with the
+                # same company and role, so it is not read as this call's transcript.
+                logger.warning(
+                    f"[RecordingHandler] Bridge has no session (restarted?); "
+                    f"session {session_id} did not complete."
                 )
-                # Try to retrieve the final response file
-                return _retrieve_transcript(session_id, config)
+                return None
 
             active_id = status.get("session_id")
             if active_id and active_id != session_id:

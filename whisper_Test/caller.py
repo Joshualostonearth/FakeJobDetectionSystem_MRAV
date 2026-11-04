@@ -210,7 +210,9 @@ class QuestionGenerator:
             input_data.get("offer_text", ""),
         )
 
-        max_retries = 3
+        # Each attempt is a full generation on the local LLM (often a minute or more on
+        # CPU), so small problems are repaired in code instead of costing another attempt
+        max_retries = 2
         last_errors = []
 
         for attempt in range(1, max_retries + 1):
@@ -219,7 +221,9 @@ class QuestionGenerator:
             if attempt == 1:
                 prompt = context
             else:
-                # Feed back the errors for correction
+                # Fresh conversation: the context is re-sent below, so keeping the history
+                # would make the model read the context and its previous answer twice
+                self.llm.clear()
                 error_text = "\n".join(f"- {e}" for e in last_errors)
                 prompt = (
                     f"The previous questions had these validation errors:\n{error_text}\n\n"
@@ -238,10 +242,18 @@ class QuestionGenerator:
                 print(f"  [GENERATOR] JSON parse failed.")
                 continue
 
+            questions = self._repair(questions)
+
             # Validate
             errors = self.validator.validate(questions, reason_ids)
             if not errors:
                 print(f"  [GENERATOR] ✓ All validations passed on attempt {attempt}.")
+                return questions
+
+            if all(e.startswith("Missing coverage") for e in errors):
+                # The spoken questions pass every rule; only the reason-ID tags are short.
+                # Not worth another full generation.
+                print(f"  [GENERATOR] ✓ Accepted on attempt {attempt} with a warning: {errors[0]}")
                 return questions
 
             print(f"  [GENERATOR] ✗ {len(errors)} validation error(s):")
@@ -274,6 +286,24 @@ class QuestionGenerator:
             f"Generate exactly 10 questions following all the rules above."
         )
 
+    @staticmethod
+    def _repair(questions: list) -> list[dict]:
+        """Fix problems that need no LLM: extra questions, ids, over-long purpose/hint metadata.
+
+        The spoken question text is never changed here.
+        """
+        qs = [q for q in questions if isinstance(q, dict) and str(q.get("question", "")).strip()]
+        if len(qs) > 10:
+            qs = qs[:9] + [qs[-1]]  # keep the closing question
+        for i, q in enumerate(qs, 1):
+            q["id"] = i
+            q["question"] = str(q["question"]).strip()
+            q["purpose"] = " ".join(str(q.get("purpose", "")).split()[:12])
+            q["legit_answer_hint"] = " ".join(str(q.get("legit_answer_hint", "")).split()[:15])
+            targets = q.get("targets_reason_ids")
+            q["targets_reason_ids"] = [str(t) for t in targets] if isinstance(targets, list) else []
+        return qs
+
     def _parse_json(self, raw: str) -> list[dict] | None:
         """Extract a JSON array from the LLM response."""
         # Try to find JSON array in the response
@@ -302,6 +332,9 @@ class QuestionGenerator:
         Deterministic template-based fallback if the LLM fails all retries.
         Fills in company/job specifics from input data.
         """
+        no_reasons = not reason_ids
+        # The templates index reason_ids; an offer with no suspicion reasons would raise IndexError
+        reason_ids = reason_ids or ["R1"]
         company = input_data["company_name"]
         job_title = input_data["job_title"]
         offer_details = input_data.get("offer_details", {})
@@ -382,6 +415,9 @@ class QuestionGenerator:
             },
         ]
 
+        if no_reasons:
+            for t in templates:
+                t["targets_reason_ids"] = []
         return templates
 
 

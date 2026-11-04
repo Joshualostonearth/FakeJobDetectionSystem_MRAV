@@ -19,7 +19,6 @@ The call_bridge (whisper_Test/call_bridge.py) handles:
 __main__ block: starts FastAPI server, then keeps process alive.
 """
 
-import asyncio
 import logging
 import os
 import time
@@ -34,7 +33,6 @@ from env_check import check_env, check_ollama
 from fact_extractor import extract_facts
 from recording_handler import wait_for_recording
 from voice_schemas import PipelineResult, SourcedNumber, VoiceVerificationResult
-from script_generator import generate_verification_audio
 from transcriber import transcribe_recording
 
 load_dotenv(override=False)
@@ -89,7 +87,6 @@ def run_voice_verification(
             event_push(text, step)
 
     result = PipelineResult(claim_id=claim_id, pipeline_completed=False)
-    audio_path = Path(__file__).parent / "temp" / "audio" / f"{claim_id}_verification.mp3"
 
     try:
         # ── Step 1: Simulated call target ──────────────────────────────
@@ -107,13 +104,12 @@ def run_voice_verification(
 
         mark_preparing(config, True)
 
-        # ── Step 2: Generate verification audio ────────────────────────
-        push("Generating verification script and synthesising audio...", step=2)
-        asyncio.run(generate_verification_audio(entity, str(audio_path), config))
-        push("Audio ready.", step=2)
+        # Step 2 used to synthesise a separate script MP3 with edge-tts here. The WebRTC
+        # call never played it (the bridge speaks its own questions) and it was deleted
+        # in the finally block, so it only added a network round trip before the questions.
 
         # ── Step 3: Initiate WebRTC call via bridge ────────────────────
-        push(f"Starting WebRTC verification session...", step=3)
+        push("Generating verification questions on the local LLM...", step=3)
 
         session_result = initiate_verification_call(entity, config)
 
@@ -165,6 +161,13 @@ def run_voice_verification(
             )
             return result.model_dump()
 
+        if not transcript_data.get("word_count"):
+            # Every question ended as no_answer (e.g. silence clips from a page that was
+            # still listening): nobody answered, so there is no call evidence to use
+            push("Session ended without any recorded answers.", step=4)
+            result.skip_reason = "no_answers_recorded"
+            return result.model_dump()
+
         push(f"Call completed: {transcript_data['word_count']} words recorded", step=4)
 
         # ── Step 5: Process transcript ─────────────────────────────────
@@ -213,10 +216,6 @@ def run_voice_verification(
             mark_preparing(config, False)
         except Exception:
             pass
-
-        # Always clean up temp files — whether pipeline succeeded or failed
-        if audio_path:
-            Path(audio_path).unlink(missing_ok=True)
 
 
 # ──────────────────────────────────────────────────────────

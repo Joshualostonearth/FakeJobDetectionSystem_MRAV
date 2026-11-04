@@ -185,9 +185,9 @@ def test_temp_files_cleaned_up(tmp_path):
 # ═══════════════════════════════════════════════════════════
 
 @patch("call_initiator.initiate_verification_call", return_value={"success": False, "error": "bridge down"})
+@patch("call_initiator.mark_preparing")
 @patch("voice_agent.push_voice_signals")
-@patch("voice_agent.generate_verification_audio", new_callable=AsyncMock)
-def test_pipeline_simulated_call_reports_session_failure(mock_audio, mock_push, mock_initiate):
+def test_pipeline_simulated_call_reports_session_failure(mock_push, mock_preparing, mock_initiate):
     """
     No phone number is sourced: the pipeline starts the WebRTC session
     directly, and a failed session is reported as 'webrtc_session_failed'
@@ -217,4 +217,39 @@ def test_pipeline_simulated_call_reports_session_failure(mock_audio, mock_push, 
     sourced = mock_push.call_args.args[2]
     assert sourced.source == "webrtc_simulation"
     assert sourced.phone_number == ""
+
+
+# ═══════════════════════════════════════════════════════════
+# Test 8 — No call evidence before anyone answers
+# ═══════════════════════════════════════════════════════════
+
+def test_bridge_without_session_is_not_a_completed_call(tmp_path):
+    """A restarted bridge (no session) must not be read as a finished call, even when an
+    old response file for the same company and role is still on disk."""
+    import recording_handler
+
+    status = MagicMock()
+    status.json.return_value = {"bridge": "ok", "session_active": False}
+    with patch("recording_handler.requests.get", return_value=status), \
+         patch("recording_handler._retrieve_transcript") as mock_read:
+        assert recording_handler.wait_for_recording("acme_intern", {}, timeout_seconds=5) is None
+    mock_read.assert_not_called()
+
+
+@patch("voice_agent.extract_facts")
+@patch("voice_agent.wait_for_recording", return_value={"transcript": "", "word_count": 0,
+                                                       "responses": [], "session_complete": True})
+@patch("call_initiator.initiate_verification_call",
+       return_value={"success": True, "session_id": "acme_intern", "total_questions": 10})
+@patch("call_initiator.mark_preparing")
+@patch("voice_agent.push_voice_signals")
+def test_session_with_no_answers_gives_no_signals(mock_push, mock_prep, mock_init, mock_wait, mock_facts):
+    """Every question ended as no_answer: no facts are extracted and no signals returned."""
+    from voice_agent import run_voice_verification
+
+    result = run_voice_verification("test_noans", {"company_name": "Acme", "role": "Intern"},
+                                    {"recording_timeout": 5})
+    assert result["skip_reason"] == "no_answers_recorded"
+    assert result["voice_signals"] is None
+    mock_facts.assert_not_called()
 
