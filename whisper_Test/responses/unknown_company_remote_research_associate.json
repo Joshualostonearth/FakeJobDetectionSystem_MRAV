@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "company": "Unknown company",
+    "job": "Remote Research Associate",
+    "caller_type": "automated AI assistant (WebRTC)",
+    "created_at": "2026-11-05T07:28:46.499522+00:00"
+  },
+  "responses": [
+    {
+      "id": 1,
+      "question": "Hello, this is an automated AI assistant calling on behalf of a candidate. Am I speaking with someone at Unknown company?",
+      "purpose": "Disclose AI identity and confirm company",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "Yes, confirms the company name and greets back",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 2,
+      "question": "Could you share your official company website address?",
+      "purpose": "Verify company has a real web presence",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "Provides a working company website URL",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 3,
+      "question": "Where is your main office or headquarters located?",
+      "purpose": "Confirm physical presence and legitimacy",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "Gives a specific verifiable office address",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 4,
+      "question": "The candidate received an offer for Remote Research Associate. Could you confirm this role exists?",
+      "purpose": "Verify the role is real and currently open",
+      "targets_reason_ids": [
+        "R2"
+      ],
+      "legit_answer_hint": "Confirms the role and describes it briefly",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 5,
+      "question": "What does the interview or selection process look like for this role?",
+      "purpose": "Check if a proper hiring process exists",
+      "targets_reason_ids": [
+        "R2"
+      ],
+      "legit_answer_hint": "Describes interview rounds and evaluation steps",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 6,
+      "question": "Could you confirm the compensation details for this position?",
+      "purpose": "Verify offered pay matches company records",
+      "targets_reason_ids": [
+        "R3"
+      ],
+      "legit_answer_hint": "Confirms salary range consistent with the offer",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 7,
+      "question": "Are there any fees or payments required from the candidate before starting?",
+      "purpose": "Check for upfront payment demands",
+      "targets_reason_ids": [
+        "R3"
+      ],
+      "legit_answer_hint": "Says no fees are required from candidates",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 8,
+      "question": "What documents will the candidate need to provide for onboarding?",
+      "purpose": "Identify if unusual documents are requested",
+      "targets_reason_ids": [
+        "R3",
+        "R4"
+      ],
+      "legit_answer_hint": "Lists standard documents like ID and tax forms",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 9,
+      "question": "What is the official email address for communicating about this offer?",
+      "purpose": "Verify official communication channel exists",
+      "targets_reason_ids": [
+        "R4"
+      ],
+      "legit_answer_hint": "Provides a corporate domain email address",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 10,
+      "question": "What would be the best way for the candidate to follow up with your team? Thank you for your time.",
+      "purpose": "Get official contact and close politely",
+      "targets_reason_ids": [
+        "R4"
+      ],
+      "legit_answer_hint": "Provides official phone or email for follow-up",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    }
+  ]
+}

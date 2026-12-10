@@ -88,7 +88,8 @@ With voice verification:
 pip install -r requirements-voice.txt     # into .venv-m4
 # voice services env, as before: whisper_Test/.venv with whisper_Test/requirements.txt
 cd webrtc-call/server && npm install && cd ../..
-ollama pull ministral-3                   # or set OLLAMA_MODEL
+ollama pull ministral-3                   # or set OLLAMA_MODEL (entity enrichment, answer analysis)
+ollama pull llama3.2                      # call question generation; or set QUESTION_GEN_MODEL
 ./start_all.sh                            # or .\start_all.ps1 ; add --no-tunnel / -NoTunnel to skip cloudflared
 ```
 

@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "company": "Global Star Solutions Ltd",
+    "job": "Data Entry Clerk (Work From Home)",
+    "caller_type": "automated AI assistant (WebRTC)",
+    "created_at": "2026-11-01T17:28:22.363329+00:00"
+  },
+  "responses": [
+    {
+      "id": 1,
+      "question": "Hello, I’m an automated assistant calling from a candidate who received a job offer—could you confirm if this call is for Global Star Solutions Ltd?",
+      "purpose": "verify company identity and call purpose",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Yes, this is the correct company",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 2,
+      "question": "Could you please share your company’s official website address?",
+      "purpose": "confirm company legitimacy and registration",
+      "targets_reason_ids": [
+        "R1",
+        "R3"
+      ],
+      "legit_answer_hint": "Provide a verified domain URL",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 3,
+      "question": "Where is the main office of Global Star Solutions Ltd located?",
+      "purpose": "verify company registration and legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Provide a physical address",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 4,
+      "question": "What is the exact job title for this position as offered to the candidate?",
+      "purpose": "confirm role and offer details",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Data Entry Clerk (Work From Home)",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 5,
+      "question": "What are the primary responsibilities of this Data Entry Clerk role?",
+      "purpose": "validate job description and legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Describe core tasks (e.g., data input)",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 6,
+      "question": "When did the candidate receive this offer, and what is the expected start date?",
+      "purpose": "check for unrealistic timelines",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Provide clear dates (e.g., 'offered X, start Y')",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 7,
+      "question": "Did the candidate need to pay any fees before starting this role?",
+      "purpose": "detect upfront payment requests",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "No fees required for hiring",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 8,
+      "question": "What documents did the candidate need to submit before accepting?",
+      "purpose": "identify unusual document requests",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Standard IDs/resume only",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 9,
+      "question": "Was the offer communicated via an official company email, and what was it addressed to?",
+      "purpose": "verify communication channels",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Official email with candidate’s name",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 10,
+      "question": "How should the candidate proceed to accept this offer, and who should they contact?",
+      "purpose": "confirm next steps and legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "HR/manager via official channel",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    }
+  ]
+}

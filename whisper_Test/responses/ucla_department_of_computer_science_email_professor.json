@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "company": "UCLA Department of Computer Science",
+    "job": "Email Professor",
+    "caller_type": "automated AI assistant (WebRTC)",
+    "created_at": "2026-11-04T18:03:19.093799+00:00"
+  },
+  "responses": [
+    {
+      "id": 1,
+      "question": "Hello, I’m an automated assistant calling from a candidate who received an email about a job opportunity at UCLA’s Department of Computer Science—could you confirm this is the correct company?",
+      "purpose": "verify company identity and legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "UCLA CS department, not a private recruiter",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 2,
+      "question": "Could you share the official website for UCLA’s Department of Computer Science?",
+      "purpose": "confirm company website legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R3"
+      ],
+      "legit_answer_hint": ".ucla.edu or similar academic domain",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 3,
+      "question": "What is the official address of UCLA’s Department of Computer Science office?",
+      "purpose": "validate physical location legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Los Angeles, CA campus details",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 4,
+      "question": "What is the exact job title for this position as described in the offer?",
+      "purpose": "clarify role and responsibilities",
+      "targets_reason_ids": [
+        "R3"
+      ],
+      "legit_answer_hint": "Research Assistant or similar",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 5,
+      "question": "What specific tasks would this role involve, such as email management?",
+      "purpose": "confirm duties and scope",
+      "targets_reason_ids": [
+        "R3"
+      ],
+      "legit_answer_hint": "Describe research support tasks",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 6,
+      "question": "When does the candidate need to start if they accept this offer?",
+      "purpose": "validate timeline expectations",
+      "targets_reason_ids": [
+        "R2"
+      ],
+      "legit_answer_hint": "Specific date or flexible range",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 7,
+      "question": "Did the candidate need to pay any fees to apply for this position?",
+      "purpose": "check for hidden application costs",
+      "targets_reason_ids": [
+        "R2"
+      ],
+      "legit_answer_hint": "No fees required",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 8,
+      "question": "Was the candidate asked to provide payment information as part of this process?",
+      "purpose": "confirm no upfront payments",
+      "targets_reason_ids": [
+        "R2"
+      ],
+      "legit_answer_hint": "No, never requested payment",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 9,
+      "question": "Could you confirm the official email address where this offer was sent?",
+      "purpose": "validate communication channel",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": ".ucla.edu or departmental domain",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    },
+    {
+      "id": 10,
+      "question": "If the candidate has questions about this opportunity, who should they contact for official updates?",
+      "purpose": "identify proper next steps",
+      "targets_reason_ids": [
+        "R3"
+      ],
+      "legit_answer_hint": "HR or departmental email",
+      "answer": null,
+      "status": "pending",
+      "asked_at": null,
+      "answered_at": null
+    }
+  ]
+}

@@ -27,9 +27,11 @@ import streamlit as st
 from pipeline_bridge import (
     M4_LIMITATION,
     VERDICT_TO_RISK_LEVEL,
+    collect_phone_job,
     get_detector,
-    handle_phone_verification,
+    get_phone_job,
     handle_ui_submission,
+    start_phone_verification,
 )
 from ocr_engine import init_ocr_reader
 from mravplus_infer import ModelFilesMissing
@@ -563,8 +565,8 @@ if res:
         st.markdown(
             f"""
             <div class="score-box">
-                <div class="score-value">{res['trust_score']:.0f}<span style="font-size: 20px; font-weight: 500;">/100</span></div>
-                <div class="score-label">Calibrated Confidence: Real</div>
+                <div class="score-value">{res['trust_score']:.0f}<span style="font-size: 20px; font-weight: 500;">%</span></div>
+                <div class="score-label">Estimated probability of being genuine</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -784,38 +786,51 @@ if res:
         unsafe_allow_html=True,
     )
 
-    verify_clicked = st.button("Verify by Phone", type="primary", use_container_width=True)
+    # The call runs in a background job (pipeline_bridge.start_phone_verification), so a rerun
+    # while it runs reattaches to it instead of generating a second set of questions
+    job = get_phone_job(res["offer_id"])
+    job_running = job is not None and not job["done"].is_set()
+    verify_clicked = st.button("Verify by Phone", type="primary", use_container_width=True,
+                               disabled=job_running)
 
     # Run once per analysis: either the user clicked, or M4 flagged high risk
-    start_call = verify_clicked or st.session_state.auto_call_pending
+    start_call = (verify_clicked or st.session_state.auto_call_pending) and not job_running
     st.session_state.auto_call_pending = False
 
     if start_call:
         st.session_state.voice_result = None
         st.session_state.voice_error = None
-        call_status = st.status("Generating verification questions on the local LLM...", expanded=True)
+        job = start_phone_verification(res)
 
-        def on_call_progress(text, step):
+    if job is not None:
+        call_status = st.status("Generating verification questions on the local LLM...", expanded=True)
+        link_shown = False
+        while True:
+            finished = job["done"].wait(1.0)
             # Step 4 starts once the bridge has created the session with its questions
-            if step == 4:
+            if job["step"] >= 4 and not link_shown and not finished:
                 call_status.update(label="Questions ready — waiting for you to answer the call...", state="running")
                 call_status.markdown(
                     "Open <a href='http://localhost:3000' target='_blank'>http://localhost:3000</a>, "
                     "connect, and click <b>Start Session</b>.",
                     unsafe_allow_html=True,
                 )
+                link_shown = True
+            if finished:
+                break
 
-        try:
-            st.session_state.voice_result = handle_phone_verification(res, on_progress=on_call_progress)
-            if st.session_state.voice_result.get("voice_error"):
+        if job["error"]:
+            st.session_state.voice_error = job["error"]
+            call_status.update(label="Verification call failed", state="error", expanded=False)
+        else:
+            st.session_state.voice_result = job["result"]
+            if job["result"].get("voice_error"):
                 call_status.update(label="Verification call failed", state="error", expanded=False)
-            elif not st.session_state.voice_result.get("call_completed", True):
+            elif not job["result"].get("call_completed", True):
                 call_status.update(label="Verification call ended without answers", state="error", expanded=False)
             else:
                 call_status.update(label="Verification call finished", state="complete", expanded=False)
-        except Exception as err:
-            st.session_state.voice_error = str(err)
-            call_status.update(label="Verification call failed", state="error", expanded=False)
+        collect_phone_job(res["offer_id"])
 
     if st.session_state.voice_error:
         st.markdown(

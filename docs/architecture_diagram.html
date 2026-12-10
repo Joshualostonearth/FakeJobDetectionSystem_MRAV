@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>M4 Architecture Diagram</title>
+<style>
+  :root {
+    --navy: #1f3a8a; --ink: #1e2533; --muted: #4b5563; --line: #2f4fa8;
+    --step: #eef2f9; --out: #b9c4ec; --rule: #fdf1e3; --rule-b: #e2a65a; --frame: #3b5bb5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; font-family: "Lato", "Inter", "Segoe UI", Arial, sans-serif; color: var(--ink); }
+  .canvas { width: 1640px; padding: 24px 28px 16px; }
+  .input { width: 470px; margin-left: 20px; border: 1.5px solid #555; border-radius: 6px; background: #f2f2f2;
+           text-align: center; padding: 10px 12px; }
+  .input b { font-size: 17px; }
+  .input div { font-size: 13px; color: #333; margin-top: 3px; }
+  .down-in { margin-left: 120px; width: 2px; height: 30px; background: var(--line); position: relative; }
+  .down-in::after { content: ""; position: absolute; left: -6px; bottom: -8px; border: 7px solid transparent; border-top: 9px solid var(--line); }
+  .row { display: flex; align-items: stretch; gap: 0; margin-top: 8px; }
+  .col { width: 280px; border: 1.5px solid var(--frame); border-radius: 8px; padding: 16px 12px 14px; display: flex; flex-direction: column; }
+  .col.opt { border-style: dashed; }
+  .gap { width: 46px; display: flex; align-items: center; justify-content: center; }
+  .arrow { width: 30px; height: 3px; background: var(--line); position: relative; }
+  .arrow::after { content: ""; position: absolute; right: -10px; top: -7px; border: 8px solid transparent; border-left: 11px solid var(--line); }
+  .arrow.dash { background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 10px); }
+  .head { display: flex; gap: 10px; align-items: center; min-height: 64px; margin-bottom: 8px; }
+  .num { flex: 0 0 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700;
+         font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  .title { color: var(--navy); font-weight: 700; font-size: 16.5px; line-height: 1.2; }
+  .sub { font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .box { background: var(--step); border-radius: 4px; padding: 8px 9px; text-align: center; font-size: 13.5px; line-height: 1.3; }
+  .box small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .box.out { background: var(--out); font-weight: 700; }
+  .box.out small { font-weight: 400; color: #2b3550; }
+  .box.rule { background: var(--rule); border: 1px solid var(--rule-b); }
+  .box b { font-weight: 700; }
+  .v { text-align: center; color: var(--line); font-size: 11px; line-height: 1; margin: 3px 0; }
+  .split { display: flex; gap: 5px; }
+  .split .box { flex: 1; }
+  .side { font-size: 11px; color: #9a3412; text-align: center; margin: 2px 0 0; }
+  .legend { display: flex; gap: 26px; justify-content: center; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 16px; }
+  .sw { display: inline-block; width: 26px; height: 13px; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="input">
+    <b>Job Offer (MultimodalInput)</b>
+    <div>text and / or image (poster, screenshot, offer letter)<br>+ optional structured fields (title, location, employment type, logo …)</div>
+  </div>
+  <div class="down-in"></div>
+
+  <div class="row">
+    <!-- 1 -->
+    <div class="col">
+      <div class="head"><div class="num">1</div><div class="title">Multimodal Input &amp; Normalisation</div></div>
+      <div class="box">EasyOCR extraction<small>narrow images upscaled 2× · OCR clean-up (email / URL dots)</small></div>
+      <div class="v">▼</div>
+      <div class="box">Merge text + OCR<small>tagged [SOURCE: …], tags stripped before scoring</small></div>
+      <div class="v">▼</div>
+      <div class="box">Regex entity extraction<small>company, role, recruiter contact, website</small></div>
+      <div class="side">no company and no role → input rejected (not a job offer)</div>
+      <div class="v">▼</div>
+      <div class="box">Map to EMSCAD fields<small>free text → description; "field: value" text + one-hot metadata (missing = Unknown)</small></div>
+      <div class="v">▼</div>
+      <div class="box">Normalise for embeddings<small>lower-case, ASCII, alphanumerics only (MiniLM / DistilBERT input)</small></div>
+    </div>
+    <div class="gap"><div class="arrow"></div></div>
+
+    <!-- 2 -->
+    <div class="col">
+      <div class="head"><div class="num">2</div><div class="title">Stage 1: Evidence &amp; Fusion (Dempster-Shafer)</div></div>
+      <div class="box"><b>SVM classifier</b><small>word 1–2-gram + char_wb 2–5-gram TF-IDF + metadata, calibrated LinearSVC → q = P(fake)</small></div>
+      <div class="v">▼</div>
+      <div class="box">MiniLM retrieval<small>5 nearest EMSCAD training postings (cosine similarity)</small></div>
+      <div class="v">▼</div>
+      <div class="box">Mass functions<small>classifier r = 0.95 · 5 neighbour masses combined, discounted r = 0.5</small></div>
+      <div class="v">▼</div>
+      <div class="box">Dempster's Rule<small>margin s = m(Fake) − m(Real), conflict K</small></div>
+      <div class="v">▼</div>
+      <div class="box">Platt scaling (platt_cheap)<small>→ calibrated P<sub>cheap</sub>(fake)</small></div>
+    </div>
+    <div class="gap"><div class="arrow"></div></div>
+
+    <!-- 3 -->
+    <div class="col">
+      <div class="head"><div class="num">3</div><div class="title">Calibrated Routing &amp; Stage 2<div class="sub">every posting is routed; DistilBERT for the uncertain band only</div></div></div>
+      <div class="split">
+        <div class="box">P<sub>cheap</sub> &lt; 0.035<small>LOW · Not Fake</small></div>
+        <div class="box">P<sub>cheap</sub> ≥ 0.57<small>HIGH · Fake</small></div>
+      </div>
+      <div class="v">▼</div>
+      <div class="box">Uncertain band → REVIEW<small>about 1% of postings (33 / 3,151 test)</small></div>
+      <div class="v">▼</div>
+      <div class="box">DistilBERT + metadata attention gate<small>added as 3rd DST source, r = 0.9</small></div>
+      <div class="v">▼</div>
+      <div class="box">Re-fuse + final Platt (platt_final)<small>Fake if P<sub>final</sub>(fake) ≥ 0.5</small></div>
+      <div class="v">▼</div>
+      <div class="box">Verdict &amp; risk level<small>HIGH, or REVIEW ≥ 0.5 → Fake, HIGH RISK<br>REVIEW &lt; 0.5 → Not Fake, MEDIUM RISK<br>LOW → Not Fake, LOW RISK</small></div>
+      <div class="v">▼</div>
+      <div class="box rule">Rule-based red flags<small>upfront fee, cheque / gift card, WhatsApp / Telegram, bank / ID details, free-mail → risk +1 step; verdict and P(fake) unchanged</small></div>
+    </div>
+    <div class="gap"><div class="arrow"></div></div>
+
+    <!-- 4 -->
+    <div class="col">
+      <div class="head"><div class="num">4</div><div class="title">Explainable Decision (XAI)<div class="sub">LLM-free, runs with every verdict</div></div></div>
+      <div class="box out">Fake / Not Fake + risk level<small>calibrated confidence shown as P(real) × 100</small></div>
+      <div class="v">▼</div>
+      <div class="box">SVM term attributions<small>exact, highlighted in the text</small></div>
+      <div class="v">▼</div>
+      <div class="box">DST source breakdown<small>masses, conflict K, leave-one-out</small></div>
+      <div class="v">▼</div>
+      <div class="box">Similar postings cited<small>5 neighbours, label + similarity</small></div>
+      <div class="v">▼</div>
+      <div class="box">DistilBERT Integrated Gradients<small>+ gate weights (REVIEW cases only)</small></div>
+      <div class="v">▼</div>
+      <div class="box">Decision reasoning<small>template summary · deletion check on demand</small></div>
+    </div>
+    <div class="gap"><div class="arrow dash"></div></div>
+
+    <!-- 5 -->
+    <div class="col opt">
+      <div class="head"><div class="num">5</div><div class="title">Active Voice Verification<div class="sub">optional, after the verdict · NOT validated</div></div></div>
+      <div class="box">Call trigger<small>HIGH RISK → starts automatically · MEDIUM → recommended · LOW → on request</small></div>
+      <div class="v">▼</div>
+      <div class="box">Entities for the call<small>regex entities; missing fields filled by Ollama</small></div>
+      <div class="v">▼</div>
+      <div class="box">10 role-relevant questions<small>Ollama (llama3.2), spoken with edge-TTS</small></div>
+      <div class="v">▼</div>
+      <div class="box">Simulated WebRTC call<small>no number dialled; whoever answers the call page plays the company</small></div>
+      <div class="v">▼</div>
+      <div class="box">Whisper speech-to-text<small>WhisperLive, per answer</small></div>
+      <div class="v">▼</div>
+      <div class="box">Answer analysis (Ollama)<small>signals: reached, hiring, recruiter known, role denied, suspicious</small></div>
+      <div class="v">▼</div>
+      <div class="box">Voice mass m<sub>voice</sub> + M4 mass<small>M4 P(fake) at r = 0.9 · Dempster's Rule, pignistic BetP</small></div>
+      <div class="v">▼</div>
+      <div class="box out">Post-call verdict<small>overrides: role denied → High-risk scam · bands ≥ 0.75 real, ≤ 0.25 high-risk, ≤ 0.60 suspicious · no answered call → none</small></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><span class="sw" style="background:var(--step)"></span>Processing step</span>
+    <span><span class="sw" style="background:var(--out)"></span>Final output</span>
+    <span><span class="sw" style="background:var(--rule);border:1px solid var(--rule-b)"></span>Rule-based check</span>
+    <span>- - ▶ optional branch</span>
+    <span>No LLM in classification or XAI; Ollama is used only by the optional voice call</span>
+  </div>
+</div>
+</body>
+</html>

@@ -33,12 +33,17 @@ from voice_tools import EdgeTTSSpeaker, OllamaChat, WhisperListener
 # ──────────────────────────────────────────────
 
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "ministral-3")
+# Question generation writes ~700 tokens of JSON. ministral-3 (6.8 GB) does not fit a 4 GB GPU
+# and runs mostly on the CPU (~6 tok/s, ~2 min); llama3.2 (2.6 GB) runs fully on the GPU
+# (~65 tok/s, ~15 s). Set QUESTION_GEN_MODEL to use another model for this step only.
+QUESTION_GEN_MODEL = os.getenv("QUESTION_GEN_MODEL", "llama3.2")
 TTS_VOICE = "en-US-AriaNeural"
 
 INPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "input")
 RESPONSES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "responses")
 
-FORBIDDEN_WORDS = {"fake", "scam", "fraud", "suspicious", "fraudulent", "illegitimate"}
+# Substring match, so "legitimate" also covers "illegitimate"
+FORBIDDEN_WORDS = {"fake", "scam", "fraud", "suspicious", "fraudulent", "legitimate", "genuine"}
 
 # Question generation system prompt for the LLM
 QUESTION_GEN_PROMPT = """\
@@ -55,6 +60,7 @@ RULES:
 6. Prefer open questions (what, who, when, how). Use yes/no only for simple confirmation.
 7. No bullets, emojis, symbols, URLs, or abbreviations.
 8. NEVER use placeholder brackets like [Candidate's Name]. Always say "the candidate" or "a candidate".
+   You are NOT the candidate: never say "my offer", "my acceptance" or "when I start".
 9. Do NOT lead the person toward an answer. Ask open questions to discover information, do not reveal specific details and ask them to confirm.
 
 CONTENT ORDER:
@@ -144,6 +150,11 @@ class QuestionValidator:
             for fw in FORBIDDEN_WORDS:
                 if fw in lower_q:
                     errors.append(f"Q{i}: contains forbidden word '{fw}'.")
+
+            # The assistant calls on the candidate's behalf; smaller models slip into the
+            # candidate's voice ("confirming my acceptance")
+            if re.search(r"\bmy\b", lower_q):
+                errors.append(f"Q{i}: uses 'my'. Speak as the assistant and say 'the candidate'.")
 
             # Purpose word limit (max 12 words)
             purpose = q.get("purpose", "")
@@ -242,7 +253,7 @@ class QuestionGenerator:
                 print(f"  [GENERATOR] JSON parse failed.")
                 continue
 
-            questions = self._repair(questions)
+            questions = self._repair(questions, reason_ids)
 
             # Validate
             errors = self.validator.validate(questions, reason_ids)
@@ -287,8 +298,9 @@ class QuestionGenerator:
         )
 
     @staticmethod
-    def _repair(questions: list) -> list[dict]:
-        """Fix problems that need no LLM: extra questions, ids, over-long purpose/hint metadata.
+    def _repair(questions: list, reason_ids: list[str]) -> list[dict]:
+        """Fix problems that need no LLM: extra questions, ids, over-long purpose/hint metadata,
+        and reason IDs the model invented (not in reason_ids).
 
         The spoken question text is never changed here.
         """
@@ -301,7 +313,8 @@ class QuestionGenerator:
             q["purpose"] = " ".join(str(q.get("purpose", "")).split()[:12])
             q["legit_answer_hint"] = " ".join(str(q.get("legit_answer_hint", "")).split()[:15])
             targets = q.get("targets_reason_ids")
-            q["targets_reason_ids"] = [str(t) for t in targets] if isinstance(targets, list) else []
+            targets = [str(t) for t in targets] if isinstance(targets, list) else []
+            q["targets_reason_ids"] = [t for t in targets if t in reason_ids]
         return qs
 
     def _parse_json(self, raw: str) -> list[dict] | None:
@@ -999,7 +1012,7 @@ def main():
     print("=" * 60)
 
     llm = OllamaChat(
-        model=OLLAMA_MODEL,
+        model=QUESTION_GEN_MODEL,
         system_prompt=QUESTION_GEN_PROMPT,
     )
 

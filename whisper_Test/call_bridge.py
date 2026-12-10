@@ -42,7 +42,7 @@ from caller import (
     build_response_filename,
     get_time,
     write_file,
-    OLLAMA_MODEL,
+    QUESTION_GEN_MODEL,
     QUESTION_GEN_PROMPT,
     RESPONSES_DIR,
     TTS_VOICE,
@@ -169,10 +169,10 @@ def start_session():
         response_path = os.path.join(RESPONSES_DIR, response_filename)
 
         # ── Phase 2: Generate questions ──
-        print("[Bridge] Generating questions via Ollama...")
+        print(f"[Bridge] Generating questions via Ollama ({QUESTION_GEN_MODEL})...")
         started = time.time()
         llm = OllamaChat(
-            model=OLLAMA_MODEL,
+            model=QUESTION_GEN_MODEL,
             system_prompt=QUESTION_GEN_PROMPT,
             # 10 questions of JSON fit in ~1500 tokens; the cap stops a rambling answer
             # from running for minutes. keep_alive keeps the model loaded for the call.

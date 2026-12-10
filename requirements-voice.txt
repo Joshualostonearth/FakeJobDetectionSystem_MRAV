@@ -19,4 +19,5 @@ python-multipart==0.0.33
 #    (whisper-live, edge-tts, ollama, pyaudio, pydub)
 #
 # 3) WebRTC call page: Node.js, then 'npm install' in webrtc-call/server (node_modules is not committed).
-# 4) Ollama with the model in OLLAMA_MODEL (default ministral-3) for question generation / answer analysis.
+# 4) Ollama with the model in OLLAMA_MODEL (default ministral-3) for answer analysis, and the model in
+#    QUESTION_GEN_MODEL (default llama3.2, fits a 4 GB GPU) for call question generation.

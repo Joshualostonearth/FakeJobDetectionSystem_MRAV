@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "company": "University of California, Los Angeles",
+    "job": "Virtual Administrative Support Intern",
+    "caller_type": "automated AI assistant (WebRTC)",
+    "created_at": "2026-11-04T17:11:00.220997+00:00",
+    "completed_at": "2026-11-04T17:18:43.294553+00:00"
+  },
+  "responses": [
+    {
+      "id": 1,
+      "question": "Hello, I’m an automated assistant calling from a candidate’s device to confirm details about their job offer.",
+      "purpose": "confirm caller identity and intent",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "UCLA Department of English (English@ucla.edu)",
+      "answer": "Yeah, I'll take that.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:13:04.175745+00:00",
+      "answered_at": "2026-11-04T17:13:49.746342+00:00"
+    },
+    {
+      "id": 2,
+      "question": "Could you confirm the official website for this position?",
+      "purpose": "verify company identity and legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "ucla.edu",
+      "answer": "We are taking on further observations.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:14:29.050361+00:00",
+      "answered_at": "2026-11-04T17:14:29.050413+00:00"
+    },
+    {
+      "id": 3,
+      "question": "What is the official address of the department offering this role?",
+      "purpose": "confirm company registration legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Los Angeles, CA (UCLA campus)",
+      "answer": "special address is All for the India.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:15:01.288947+00:00",
+      "answered_at": "2026-11-04T17:15:01.288986+00:00"
+    },
+    {
+      "id": 4,
+      "question": "What is the exact job title for this internship position?",
+      "purpose": "validate role clarity and authenticity",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "Virtual Administrative Support Intern",
+      "answer": "data and scroll.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:15:32.963567+00:00",
+      "answered_at": "2026-11-04T17:15:32.963604+00:00"
+    },
+    {
+      "id": 5,
+      "question": "What specific administrative tasks would the candidate perform daily?",
+      "purpose": "check if responsibilities match internship scope",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "Faculty support, project coordination",
+      "answer": null,
+      "status": "no_answer",
+      "asked_at": "2026-11-04T17:16:04.620305+00:00",
+      "answered_at": null
+    },
+    {
+      "id": 6,
+      "question": "When is the earliest possible start date for this internship?",
+      "purpose": "validate timeline and legitimacy",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "After acceptance (no fixed deadline)",
+      "answer": "by this Monday.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:16:35.817353+00:00",
+      "answered_at": "2026-11-04T17:16:35.817387+00:00"
+    },
+    {
+      "id": 7,
+      "question": "Was the candidate interviewed in person or virtually before receiving this offer?",
+      "purpose": "check if selection process aligns with internship standards",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "Virtual interview (standard for remote roles)",
+      "answer": "not to end, but they are looking forward to it.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:17:08.022267+00:00",
+      "answered_at": "2026-11-04T17:17:08.022307+00:00"
+    },
+    {
+      "id": 8,
+      "question": "Did the candidate pay any fees to apply or receive this offer?",
+      "purpose": "confirm no upfront payment was requested",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "No application/payment fees",
+      "answer": "No, not yet.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:17:36.505090+00:00",
+      "answered_at": "2026-11-04T17:17:36.505119+00:00"
+    },
+    {
+      "id": 9,
+      "question": "What email address did the candidate receive the offer letter from?",
+      "purpose": "validate official communication channel",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "@ucla.edu (Dr. Minkova’s academic account)",
+      "answer": "data.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:18:06.292463+00:00",
+      "answered_at": "2026-11-04T17:18:06.292502+00:00"
+    },
+    {
+      "id": 10,
+      "question": "How should the candidate proceed to accept this offer or get next steps?",
+      "purpose": "guide to official channels and confirm legitimacy",
+      "targets_reason_ids": [
+        "R1",
+        "R2"
+      ],
+      "legit_answer_hint": "Email Dr. Minkova at UCLA’s departmental address",
+      "answer": "We will send him an email.",
+      "status": "answered",
+      "asked_at": "2026-11-04T17:18:43.294218+00:00",
+      "answered_at": "2026-11-04T17:18:43.294252+00:00"
+    }
+  ]
+}

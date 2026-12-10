@@ -23,6 +23,7 @@ warnings.filterwarnings("ignore", category=UserWarning)
 
 import json
 import tempfile
+import threading
 import urllib.request
 import uuid
 from typing import Any, Callable, Dict, List, Optional
@@ -307,6 +308,60 @@ def handle_phone_verification(
     if fused["voice_mass"] is not None:
         result["voice_mass"] = fused["voice_mass"]
     return result
+
+
+# ── Background phone verification ──────────────────────────
+# A call blocks for minutes. Run in the Streamlit script, every rerun (a second click, any
+# widget) started another enrichment + question generation, all queued on one Ollama, each
+# new session replacing the last on the bridge. One job per analysed offer runs in a thread
+# instead; reruns reattach to it.
+
+_phone_jobs: Dict[str, Dict[str, Any]] = {}
+_phone_jobs_lock = threading.Lock()
+
+
+def start_phone_verification(analysis_result: Dict[str, Any]) -> Dict[str, Any]:
+    """Start the call for this offer in a background thread, or return the one already running.
+
+    The job dict has: step (last progress step), message, result, error, done (threading.Event).
+    """
+    offer_id = analysis_result["offer_id"]
+    with _phone_jobs_lock:
+        job = _phone_jobs.get(offer_id)
+        if job is not None and not job["done"].is_set():
+            return job
+        job = {"offer_id": offer_id, "step": 0, "message": "Starting...", "result": None,
+               "error": None, "done": threading.Event()}
+        _phone_jobs[offer_id] = job
+
+    def progress(text: str, step: Optional[int]) -> None:
+        job["message"] = text
+        if step is not None:
+            job["step"] = step
+
+    def run() -> None:
+        try:
+            job["result"] = handle_phone_verification(analysis_result, on_progress=progress)
+        except Exception as err:
+            job["error"] = str(err)
+        finally:
+            job["done"].set()
+
+    threading.Thread(target=run, name=f"phone-{offer_id}", daemon=True).start()
+    return job
+
+
+def get_phone_job(offer_id: str) -> Optional[Dict[str, Any]]:
+    """The call job for this offer, running or finished and not yet collected."""
+    return _phone_jobs.get(offer_id)
+
+
+def collect_phone_job(offer_id: str) -> None:
+    """Forget a finished job once its result is stored, so the next click starts a new call."""
+    with _phone_jobs_lock:
+        job = _phone_jobs.get(offer_id)
+        if job is not None and job["done"].is_set():
+            del _phone_jobs[offer_id]
 
 
 if __name__ == "__main__":  # quick manual check: python pipeline_bridge.py <image-or-text-file>

@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "company": "UCLA Department of Computer Science",
+    "job": "Remote Research Associate",
+    "caller_type": "automated AI assistant (WebRTC)",
+    "created_at": "2026-11-04T19:17:05.677788+00:00",
+    "completed_at": "2026-11-04T19:24:44.717394+00:00"
+  },
+  "responses": [
+    {
+      "id": 1,
+      "question": "Is this call from the UCLA Department of Computer Science?",
+      "purpose": "Confirming company identity",
+      "targets_reason_ids": [
+        "R2",
+        "R3"
+      ],
+      "legit_answer_hint": "Please confirm if you are a representative",
+      "answer": "Yes, it is.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:18:25.699179+00:00",
+      "answered_at": "2026-11-04T19:19:04.849832+00:00"
+    },
+    {
+      "id": 2,
+      "question": "Can you provide the physical address of UCLA Department of Computer Science?",
+      "purpose": "Company location",
+      "targets_reason_ids": [
+        "R1",
+        "R4"
+      ],
+      "legit_answer_hint": "",
+      "answer": "It's located in the campus of UCLA College.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:19:43.115067+00:00",
+      "answered_at": "2026-11-04T19:19:43.115105+00:00"
+    },
+    {
+      "id": 3,
+      "question": "What is the name of the recruiter who contacted a candidate?",
+      "purpose": "Recruiter identity",
+      "targets_reason_ids": [
+        "R1"
+      ],
+      "legit_answer_hint": "",
+      "answer": "job shows only",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:20:21.772146+00:00",
+      "answered_at": "2026-11-04T19:20:21.772204+00:00"
+    },
+    {
+      "id": 4,
+      "question": "Can you confirm if the job title is 'Remote Research Associate'?",
+      "purpose": "Job title",
+      "targets_reason_ids": [
+        "R2",
+        "R3"
+      ],
+      "legit_answer_hint": "",
+      "answer": "Yes, it is. I can confirm that.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:20:51.449227+00:00",
+      "answered_at": "2026-11-04T19:20:51.449285+00:00"
+    },
+    {
+      "id": 5,
+      "question": "What are the expected start dates for this role?",
+      "purpose": "Start date",
+      "targets_reason_ids": [
+        "R1",
+        "R4"
+      ],
+      "legit_answer_hint": "",
+      "answer": "They expected start day to be next week Monday Thank you.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:21:45.680081+00:00",
+      "answered_at": "2026-11-04T19:21:45.680158+00:00"
+    },
+    {
+      "id": 6,
+      "question": "Can you provide more information about the compensation package?",
+      "purpose": "Salary and benefits",
+      "targets_reason_ids": [
+        "R2",
+        "R3"
+      ],
+      "legit_answer_hint": "",
+      "answer": "The compensation package is around $10 per hour.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:22:17.963494+00:00",
+      "answered_at": "2026-11-04T19:22:17.963547+00:00"
+    },
+    {
+      "id": 7,
+      "question": "How does a candidate apply for this position?",
+      "purpose": "Application process",
+      "targets_reason_ids": [
+        "R1",
+        "R4"
+      ],
+      "legit_answer_hint": "",
+      "answer": "I'm guessing they found it on LinkedIn and we sent them an email. Thank you very much for your time. Thank you.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:22:55.355415+00:00",
+      "answered_at": "2026-11-04T19:22:55.355507+00:00"
+    },
+    {
+      "id": 8,
+      "question": "Can you confirm if the role requires any prior experience in computer science?",
+      "purpose": "Job requirements",
+      "targets_reason_ids": [
+        "R2",
+        "R3"
+      ],
+      "legit_answer_hint": "",
+      "answer": "Basic experience in data exploration, ETA, etc.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:23:35.032606+00:00",
+      "answered_at": "2026-11-04T19:23:35.032658+00:00"
+    },
+    {
+      "id": 9,
+      "question": "Can you provide an official email address for job inquiries?",
+      "purpose": "Official communication channel",
+      "targets_reason_ids": [
+        "R1",
+        "R4"
+      ],
+      "legit_answer_hint": "",
+      "answer": "U-C-L-A-C-S-C-H gmail.com is the email address.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:24:08.678775+00:00",
+      "answered_at": "2026-11-04T19:24:08.678820+00:00"
+    },
+    {
+      "id": 10,
+      "question": "What is the next step in the application process, and how can I reach out to you?",
+      "purpose": "Next steps and contact information",
+      "targets_reason_ids": [],
+      "legit_answer_hint": "",
+      "answer": "The next step is the interview and we will get to you with an email.",
+      "status": "answered",
+      "asked_at": "2026-11-04T19:24:44.716855+00:00",
+      "answered_at": "2026-11-04T19:24:44.716947+00:00"
+    }
+  ]
+}

@@ -114,6 +114,30 @@ def test_phone_verification_with_mocked_call(monkeypatch):
     assert res["call_completed"] is True
 
 
+def test_phone_verification_runs_once_per_offer(monkeypatch):
+    """A second start while the call runs (a Streamlit rerun) reuses the job, not a new call."""
+    import threading
+    import pipeline_bridge
+
+    release, calls = threading.Event(), []
+
+    def fake_handle(analysis_result, on_progress=None):
+        calls.append(analysis_result["offer_id"])
+        on_progress("Waiting for WebRTC call", 4)
+        release.wait(5)
+        return {"call_completed": False, "final_verdict": None}
+
+    monkeypatch.setattr(pipeline_bridge, "handle_phone_verification", fake_handle)
+    res = {"offer_id": "UI_once"}
+    job = pipeline_bridge.start_phone_verification(res)
+    assert pipeline_bridge.start_phone_verification(res) is job
+    release.set()
+    assert job["done"].wait(5)
+    assert calls == ["UI_once"] and job["step"] == 4 and job["error"] is None
+    pipeline_bridge.collect_phone_job("UI_once")
+    assert pipeline_bridge.get_phone_job("UI_once") is None
+
+
 def test_phone_verification_without_answers_gives_no_verdict(monkeypatch):
     """A call that timed out or got no answers must not show a combined verdict."""
     import pipeline_bridge
