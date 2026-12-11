@@ -16,8 +16,10 @@ scipy==1.18.1
 pandas==2.3.3
 joblib==1.6.0
 
-torch==2.15.0
-torchvision==0.29.2
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=0955c7e3446326293f48af18fad67872fa31dee5a36a87690eb9e5be8b465be3 ; sys_platform == "linux" and platform_machine == "x86_64" and python_version == "3.12"
+torchvision @ https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=ef220d4b21878c58947851beb7337382897159105f012f0c9c07bf7e84174d7e ; sys_platform == "linux" and platform_machine == "x86_64" and python_version == "3.12"
+torch==2.15.0 ; sys_platform != "linux" or platform_machine != "x86_64" or python_version != "3.12"
+torchvision==0.29.2 ; sys_platform != "linux" or platform_machine != "x86_64" or python_version != "3.12"
 transformers==4.57.6
 tokenizers==0.22.2
 sentence-transformers==5.7.0
