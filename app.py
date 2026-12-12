@@ -24,6 +24,9 @@ except (ImportError, AttributeError):
 import html
 
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
+
+from deployment_models import resolve_deployment_models
 from pipeline_bridge import (
     M4_LIMITATION,
     VERDICT_TO_RISK_LEVEL,
@@ -34,7 +37,7 @@ from pipeline_bridge import (
     start_phone_verification,
 )
 from ocr_engine import init_ocr_reader
-from mravplus_infer import ModelFilesMissing
+from mravplus_infer import BUNDLE_FILENAME, STAGE2_FILENAME, M4Detector, ModelFilesMissing
 from xai.render import bars_html, highlight_html, word_scores_from_ig
 from mravplus_infer import clean as m4_clean
 
@@ -351,8 +354,26 @@ def load_ocr_reader():
 
 
 @st.cache_resource(show_spinner=False)
-def load_detector():
-    return get_detector()
+def load_detector(token, use_pinned_models):
+    if not use_pinned_models:
+        return get_detector()
+    paths = resolve_deployment_models(token)
+    return M4Detector(bundle_path=paths[BUNDLE_FILENAME], stage2_path=paths[STAGE2_FILENAME])
+
+
+hf_token = os.getenv("HF_TOKEN")
+voice_setting = os.getenv("M4_ENABLE_VOICE")
+try:
+    hf_token = st.secrets.get("HF_TOKEN", hf_token)
+    voice_setting = st.secrets.get("M4_ENABLE_VOICE", voice_setting)
+except StreamlitSecretNotFoundError:
+    pass
+
+voice_enabled = (
+    str(voice_setting).strip().lower() in {"true", "1"}
+    if voice_setting is not None
+    else not hf_token
+)
 
 
 # Optional structured fields: M4 was trained on structured postings, so filling these in
@@ -402,7 +423,7 @@ st.markdown(
 )
 
 try:
-    detector = load_detector()
+    detector = load_detector(hf_token, bool(hf_token) or not voice_enabled)
     detector_error = None
 except (ModelFilesMissing, ValueError) as err:
     detector, detector_error = None, str(err)
@@ -532,7 +553,7 @@ if analyze_clicked:
                 st.session_state.analysis_result = result
                 st.session_state.error_message = None
                 # High-risk offers go straight to phone verification
-                st.session_state.auto_call_pending = bool(result.get("auto_call"))
+                st.session_state.auto_call_pending = voice_enabled and bool(result.get("auto_call"))
             except Exception as err:
                 st.session_state.analysis_result = None
                 st.session_state.error_message = str(err)
@@ -759,6 +780,7 @@ if res:
         )
         st.markdown("</div>", unsafe_allow_html=True)
 
+if res and voice_enabled:
     # 11. Phone Verification (Objective 3 + DST)
     st.markdown('<div class="ui-card"><div class="ui-card-title">3. Phone Verification</div>', unsafe_allow_html=True)
 
@@ -911,6 +933,7 @@ if res:
 
     st.markdown("</div>", unsafe_allow_html=True)
 
+if res:
     # 12. Expandable Verification Details
     nbrs = res.get("neighbours", [])
     n_fraud = sum(n["label"] for n in nbrs)
